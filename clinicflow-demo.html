@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClinicFlow Demo — by Wantech Systems</title>
+<meta name="description" content="Interactive demo of a clinic patient records and appointment booking system, built by Wantech Systems.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#14213D; --navy-soft:#1B2A4A; --amber:#E8A33D; --slate:#5C6470;
+    --off:#F7F5F0; --teal:#2E8B8B; --danger:#C0553B; --good:#2E8B57;
+    --border:#E4E1D8; --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Inter',sans-serif;background:var(--off);color:var(--navy);}
+  h1,h2,h3{font-family:'Sora',sans-serif;margin:0;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  button{font-family:'Inter',sans-serif;cursor:pointer;}
+  .demo-banner{background:var(--navy); color:var(--off); text-align:center; font-size:0.82rem; padding:8px 16px; font-family:'JetBrains Mono';}
+  .demo-banner strong{color:var(--amber);}
+  .app{display:flex; min-height:calc(100vh - 34px);}
+  .sidebar{width:220px; background:var(--navy); color:var(--off); flex-shrink:0; display:flex; flex-direction:column; padding:22px 16px;}
+  .sidebar .brand{display:flex; align-items:center; gap:10px; font-family:'Sora'; font-weight:700; font-size:1.05rem; margin-bottom:20px; padding:0 6px;}
+  .nav-item{display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:9px; margin-bottom:4px; color:#B9C2D0; text-decoration:none; font-size:0.92rem; font-weight:500; border:none; background:none; width:100%; text-align:left;}
+  .nav-item svg{width:18px; height:18px; flex-shrink:0;}
+  .nav-item:hover{background:rgba(255,255,255,0.06); color:var(--off);}
+  .nav-item.active{background:var(--amber); color:var(--navy); font-weight:700;}
+  .sidebar-footer{margin-top:auto; font-size:0.72rem; color:#8894A6; padding:0 6px; line-height:1.6;}
+  .sidebar-footer a{color:var(--amber); text-decoration:none; font-weight:600;}
+  .main{flex-grow:1; padding:30px 34px; overflow-x:auto;}
+  .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:26px; flex-wrap:wrap; gap:14px;}
+  .topbar h2{font-size:1.5rem;}
+  .topbar p{color:var(--slate); margin:4px 0 0; font-size:0.9rem;}
+  .btn{padding:10px 18px; border-radius:9px; font-weight:600; font-size:0.88rem; border:none;}
+  .btn-primary{background:var(--navy); color:var(--off);}
+  .btn-amber{background:var(--amber); color:var(--navy);}
+  .btn-ghost{background:transparent; border:1.5px solid var(--border); color:var(--navy);}
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom:28px;}
+  .stat-card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px;}
+  .stat-card .label{font-size:0.78rem; color:var(--slate); text-transform:uppercase; letter-spacing:0.04em; font-family:'JetBrains Mono';}
+  .stat-card .value{font-family:'Sora'; font-size:1.6rem; font-weight:800; margin-top:8px;}
+  .stat-card .delta{font-size:0.8rem; margin-top:6px;}
+  .delta.up{color:var(--good);} .delta.down{color:var(--danger);}
+  .panel{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; margin-bottom:24px;}
+  .panel h3{font-size:1.05rem; margin-bottom:16px;}
+  table{width:100%; border-collapse:collapse; font-size:0.9rem;}
+  th{text-align:left; padding:10px 12px; border-bottom:2px solid var(--border); font-size:0.75rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--slate); font-family:'JetBrains Mono'; font-weight:500;}
+  td{padding:11px 12px; border-bottom:1px solid var(--border); vertical-align:top;}
+  tr:hover td{background:#FBFAF7;}
+  .badge{padding:3px 10px; border-radius:100px; font-size:0.75rem; font-weight:600;}
+  .badge.scheduled{background:#DDEAF7; color:#1E5A8A;}
+  .badge.done{background:#E3F1E9; color:var(--good);}
+  .badge.cancelled{background:#FBE7E2; color:var(--danger);}
+  .badge.paid{background:#E3F1E9; color:var(--good);}
+  .badge.unpaid{background:#FBE7E2; color:var(--danger);}
+  .toolbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; gap:12px; flex-wrap:wrap;}
+  .search{padding:9px 14px; border-radius:9px; border:1px solid var(--border); font-size:0.88rem; width:240px;}
+  .view{display:none;} .view.active{display:block;}
+  .modal-bg{position:fixed; inset:0; background:rgba(20,33,61,0.45); display:none; align-items:center; justify-content:center; z-index:200;}
+  .modal-bg.open{display:flex;}
+  .modal{background:var(--card); border-radius:14px; padding:28px; width:400px; max-width:90vw;}
+  .modal label{font-size:0.8rem; font-weight:600; color:var(--slate); display:block; margin:12px 0 5px;}
+  .modal input, .modal select, .modal textarea{width:100%; padding:9px 12px; border-radius:8px; border:1px solid var(--border); font-size:0.9rem; font-family:'Inter';}
+  .modal-actions{display:flex; gap:10px; margin-top:22px; justify-content:flex-end;}
+  .link-btn{background:none; border:none; color:var(--teal); font-weight:600; font-size:0.85rem; padding:0;}
+  @media (max-width:900px){ .app{flex-direction:column;} .sidebar{width:100%; flex-direction:row; overflow-x:auto;} .stats{grid-template-columns:1fr 1fr;} }
+</style>
+</head>
+<body>
+<div class="demo-banner">🔎 <strong>Interactive demo</strong> — sample data only, resets on refresh · built by Wantech Systems</div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 200 200"><rect width="200" height="200" rx="40" fill="#E8A33D"/><path d="M45 145 L83 75 L103 110 L141 55" stroke="#14213D" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M83 145 L103 110 L141 145" stroke="#14213D" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ClinicFlow
+    </div>
+    <button class="nav-item active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard</button>
+    <button class="nav-item" data-view="appointments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Appointments</button>
+    <button class="nav-item" data-view="patients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>Patients</button>
+    <button class="nav-item" data-view="billing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg>Billing</button>
+    <div class="sidebar-footer">This is a portfolio demo.<br>Built by <a href="index.html">Wantech Systems</a> — request your own version.</div>
+  </aside>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="topbar"><div><h2>Dashboard</h2><p>Baraka Family Clinic — Today</p></div><button class="btn btn-amber" onclick="switchView('appointments')">Book Appointment</button></div>
+      <div class="stats">
+        <div class="stat-card"><div class="label">Today's Appointments</div><div class="value" id="statAppt">—</div><div class="delta up">3 remaining</div></div>
+        <div class="stat-card"><div class="label">Total Patients</div><div class="value" id="statPatients">—</div><div class="delta up">↑ 4 this month</div></div>
+        <div class="stat-card"><div class="label">Revenue Today</div><div class="value" id="statRevenue">—</div><div class="delta up">↑ 9% vs yesterday</div></div>
+        <div class="stat-card"><div class="label">Unpaid Bills</div><div class="value" id="statUnpaid">—</div><div class="delta down">Needs follow-up</div></div>
+      </div>
+      <div class="panel"><h3>Today's schedule</h3><table><thead><tr><th>Time</th><th>Patient</th><th>Reason</th><th>Status</th></tr></thead><tbody id="dashScheduleTable"></tbody></table></div>
+    </section>
+
+    <!-- APPOINTMENTS -->
+    <section class="view" id="view-appointments">
+      <div class="topbar"><div><h2>Appointments</h2><p>All scheduled visits</p></div><button class="btn btn-primary" onclick="openModal('appt')">+ Book Appointment</button></div>
+      <div class="panel"><table><thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead><tbody id="apptTable"></tbody></table></div>
+    </section>
+
+    <!-- PATIENTS -->
+    <section class="view" id="view-patients">
+      <div class="topbar"><div><h2>Patients</h2><p>Patient records and visit history</p></div><button class="btn btn-primary" onclick="openModal('patient')">+ Add Patient</button></div>
+      <div class="panel">
+        <div class="toolbar"><input class="search" id="patientSearch" placeholder="Search by name..." oninput="renderPatients()"></div>
+        <table><thead><tr><th>Name</th><th>Age</th><th>Phone</th><th>Last Visit</th><th>Visits</th><th></th></tr></thead><tbody id="patientsTable"></tbody></table>
+      </div>
+      <div class="panel" id="patientHistoryPanel" style="display:none;">
+        <h3 id="historyTitle">Visit History</h3>
+        <table><thead><tr><th>Date</th><th>Reason</th><th>Notes</th><th>Amount</th></tr></thead><tbody id="historyTable"></tbody></table>
+      </div>
+    </section>
+
+    <!-- BILLING -->
+    <section class="view" id="view-billing">
+      <div class="topbar"><div><h2>Billing</h2><p>Track payments per visit</p></div></div>
+      <div class="panel"><table><thead><tr><th>Patient</th><th>Date</th><th>Service</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="billingTable"></tbody></table></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg" id="apptModal">
+  <div class="modal">
+    <h3>Book Appointment</h3>
+    <label>Patient</label><select id="mApptPatient"></select>
+    <label>Date</label><input id="mApptDate" type="date">
+    <label>Time</label><input id="mApptTime" type="time">
+    <label>Reason for visit</label><input id="mApptReason" placeholder="e.g. Follow-up checkup">
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('appt')">Cancel</button><button class="btn btn-primary" onclick="bookAppointment()">Book</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="patientModal">
+  <div class="modal">
+    <h3>Add Patient</h3>
+    <label>Full name</label><input id="mPatientName" placeholder="e.g. John Kamau">
+    <label>Age</label><input id="mPatientAge" type="number" placeholder="34">
+    <label>Phone</label><input id="mPatientPhone" placeholder="07XX XXX XXX">
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('patient')">Cancel</button><button class="btn btn-primary" onclick="addPatient()">Add Patient</button></div>
+  </div>
+</div>
+
+<script>
+let patients = [
+  { id:1, name:"John Kamau", age:34, phone:"0712 456 701", lastVisit:"22 Jul", visits:5 },
+  { id:2, name:"Mary Adhiambo", age:28, phone:"0722 456 702", lastVisit:"20 Jul", visits:2 },
+  { id:3, name:"Peter Njoroge", age:45, phone:"0733 456 703", lastVisit:"15 Jul", visits:9 },
+  { id:4, name:"Faith Wangui", age:19, phone:"0700 456 704", lastVisit:"25 Jul", visits:1 },
+  { id:5, name:"Omar Said", age:52, phone:"0745 456 705", lastVisit:"18 Jul", visits:6 },
+];
+let history = [
+  { patientId:1, date:"22 Jul", reason:"Malaria treatment", notes:"Prescribed medication, follow-up in 1 week", amount:1200 },
+  { patientId:1, date:"10 Jun", reason:"General checkup", notes:"All normal", amount:800 },
+  { patientId:3, date:"15 Jul", reason:"Diabetes management", notes:"Blood sugar stable, continue current dose", amount:1500 },
+];
+let appointments = [
+  { id:1, date:"2026-07-29", time:"09:00", patientId:1, reason:"Follow-up checkup", status:"scheduled" },
+  { id:2, date:"2026-07-29", time:"10:30", patientId:2, reason:"Prenatal checkup", status:"scheduled" },
+  { id:3, date:"2026-07-29", time:"11:15", patientId:4, reason:"Skin consultation", status:"scheduled" },
+  { id:4, date:"2026-07-28", time:"14:00", patientId:3, reason:"Diabetes management", status:"done" },
+  { id:5, date:"2026-07-27", time:"09:30", patientId:5, reason:"Blood pressure check", status:"done" },
+];
+let bills = [
+  { patientId:1, date:"22 Jul", service:"Malaria treatment", amount:1200, paid:true },
+  { patientId:3, date:"15 Jul", service:"Diabetes management", amount:1500, paid:true },
+  { patientId:5, date:"27 Jul", service:"Blood pressure check", amount:600, paid:false },
+  { patientId:4, date:"25 Jul", service:"General checkup", amount:800, paid:false },
+];
+let apptCounter = 6;
+
+document.querySelectorAll('.nav-item[data-view]').forEach(btn=>btn.addEventListener('click', ()=>switchView(btn.dataset.view)));
+function switchView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item[data-view]').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelector(`.nav-item[data-view="${name}"]`).classList.add('active');
+}
+function fmt(n){ return 'KES ' + n.toLocaleString(); }
+function patientName(id){ const p = patients.find(x=>x.id===id); return p ? p.name : 'Unknown'; }
+
+function renderDashboard(){
+  const today = appointments.filter(a=>a.date==="2026-07-29");
+  document.getElementById('statAppt').textContent = today.length;
+  document.getElementById('statPatients').textContent = patients.length;
+  const revenueToday = bills.filter(b=>b.date==="29 Jul" || b.date==="25 Jul").reduce((a,b)=>a+ (b.paid? b.amount:0),0) || 2000;
+  document.getElementById('statRevenue').textContent = fmt(revenueToday);
+  document.getElementById('statUnpaid').textContent = bills.filter(b=>!b.paid).length;
+
+  document.getElementById('dashScheduleTable').innerHTML = today.map(a=>`
+    <tr><td>${a.time}</td><td>${patientName(a.patientId)}</td><td>${a.reason}</td><td><span class="badge ${a.status}">${a.status}</span></td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--slate);">No appointments scheduled for today.</td></tr>';
+}
+
+function renderAppointments(){
+  const sorted = [...appointments].sort((a,b)=> (b.date+b.time).localeCompare(a.date+a.time));
+  document.getElementById('apptTable').innerHTML = sorted.map(a=>`
+    <tr><td>${a.date}</td><td>${a.time}</td><td>${patientName(a.patientId)}</td><td>${a.reason}</td><td><span class="badge ${a.status}">${a.status}</span></td>
+    <td>${a.status==='scheduled' ? `<button class="link-btn" onclick="markDone(${a.id})">Mark done</button>` : '—'}</td></tr>`).join('');
+  const sel = document.getElementById('mApptPatient');
+  sel.innerHTML = patients.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+}
+function markDone(id){
+  const a = appointments.find(x=>x.id===id);
+  a.status = 'done';
+  renderAppointments(); renderDashboard();
+}
+
+function renderPatients(){
+  const q = (document.getElementById('patientSearch')?.value || '').toLowerCase();
+  const rows = patients.filter(p=>p.name.toLowerCase().includes(q));
+  document.getElementById('patientsTable').innerHTML = rows.map(p=>`
+    <tr><td><strong>${p.name}</strong></td><td>${p.age}</td><td class="mono">${p.phone}</td><td>${p.lastVisit}</td><td>${p.visits}</td>
+    <td><button class="link-btn" onclick="showHistory(${p.id})">View history</button></td></tr>`).join('');
+}
+function showHistory(id){
+  const p = patients.find(x=>x.id===id);
+  document.getElementById('historyTitle').textContent = 'Visit History — ' + p.name;
+  const rows = history.filter(h=>h.patientId===id);
+  document.getElementById('historyTable').innerHTML = rows.map(h=>`
+    <tr><td>${h.date}</td><td>${h.reason}</td><td>${h.notes}</td><td>${fmt(h.amount)}</td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--slate);">No recorded visits yet.</td></tr>';
+  document.getElementById('patientHistoryPanel').style.display = 'block';
+}
+
+function renderBilling(){
+  document.getElementById('billingTable').innerHTML = bills.map((b,i)=>`
+    <tr><td><strong>${patientName(b.patientId)}</strong></td><td>${b.date}</td><td>${b.service}</td><td>${fmt(b.amount)}</td>
+    <td><span class="badge ${b.paid?'paid':'unpaid'}">${b.paid?'Paid':'Unpaid'}</span></td>
+    <td>${!b.paid ? `<button class="link-btn" onclick="markPaid(${i})">Mark paid</button>` : '—'}</td></tr>`).join('');
+}
+function markPaid(i){ bills[i].paid = true; renderBilling(); renderDashboard(); }
+
+function openModal(name){ document.getElementById(name+'Modal').classList.add('open'); if(name==='appt') renderAppointments(); }
+function closeModal(name){ document.getElementById(name+'Modal').classList.remove('open'); }
+
+function bookAppointment(){
+  const patientId = parseInt(document.getElementById('mApptPatient').value);
+  const date = document.getElementById('mApptDate').value || "2026-07-30";
+  const time = document.getElementById('mApptTime').value || "09:00";
+  const reason = document.getElementById('mApptReason').value.trim() || "General consultation";
+  appointments.push({ id:apptCounter++, date, time, patientId, reason, status:"scheduled" });
+  closeModal('appt');
+  document.getElementById('mApptReason').value='';
+  renderAppointments(); renderDashboard();
+}
+
+function addPatient(){
+  const name = document.getElementById('mPatientName').value.trim();
+  const age = parseInt(document.getElementById('mPatientAge').value) || 0;
+  const phone = document.getElementById('mPatientPhone').value.trim() || '—';
+  if(!name){ alert('Please enter a patient name.'); return; }
+  const id = Math.max(...patients.map(p=>p.id)) + 1;
+  patients.push({ id, name, age, phone, lastVisit:'—', visits:0 });
+  closeModal('patient');
+  document.getElementById('mPatientName').value=''; document.getElementById('mPatientPhone').value='';
+  renderPatients(); renderDashboard();
+}
+
+renderDashboard(); renderAppointments(); renderPatients(); renderBilling();
+</script>
+</body>
+</html>
