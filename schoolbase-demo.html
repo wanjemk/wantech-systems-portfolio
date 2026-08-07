@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SchoolBase Demo — by Wantech Systems</title>
+<meta name="description" content="Interactive demo of a school fee, attendance, and reporting system built by Wantech Systems.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#14213D; --navy-soft:#1B2A4A; --amber:#E8A33D; --slate:#5C6470;
+    --off:#F7F5F0; --teal:#2E8B8B; --danger:#C0553B; --good:#2E8B57;
+    --border:#E4E1D8; --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Inter',sans-serif;background:var(--off);color:var(--navy);}
+  h1,h2,h3{font-family:'Sora',sans-serif;margin:0;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  a{color:inherit;}
+  button{font-family:'Inter',sans-serif;cursor:pointer;}
+
+  /* Demo banner */
+  .demo-banner{
+    background:var(--navy); color:var(--off); text-align:center; font-size:0.82rem;
+    padding:8px 16px; font-family:'JetBrains Mono';
+  }
+  .demo-banner strong{color:var(--amber);}
+
+  .app{display:flex; min-height:calc(100vh - 34px);}
+
+  /* Sidebar */
+  .sidebar{
+    width:230px; background:var(--navy); color:var(--off); flex-shrink:0;
+    display:flex; flex-direction:column; padding:22px 16px;
+  }
+  .sidebar .brand{display:flex; align-items:center; gap:10px; font-family:'Sora'; font-weight:700; font-size:1.05rem; margin-bottom:8px; padding:0 6px;}
+  .sidebar .school-select{
+    margin:10px 0 26px; padding:9px 10px; border-radius:8px; background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.15); color:var(--off); font-size:0.82rem; width:100%;
+  }
+  .nav-item{
+    display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:9px; margin-bottom:4px;
+    color:#B9C2D0; text-decoration:none; font-size:0.92rem; font-weight:500; border:none; background:none; width:100%; text-align:left;
+  }
+  .nav-item svg{width:18px; height:18px; flex-shrink:0;}
+  .nav-item:hover{background:rgba(255,255,255,0.06); color:var(--off);}
+  .nav-item.active{background:var(--amber); color:var(--navy); font-weight:700;}
+  .sidebar-footer{margin-top:auto; font-size:0.72rem; color:#8894A6; padding:0 6px; line-height:1.6;}
+  .sidebar-footer a{color:var(--amber); text-decoration:none; font-weight:600;}
+
+  /* Main */
+  .main{flex-grow:1; padding:30px 34px; overflow-x:auto;}
+  .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:26px; flex-wrap:wrap; gap:14px;}
+  .topbar h2{font-size:1.5rem;}
+  .topbar p{color:var(--slate); margin:4px 0 0; font-size:0.9rem;}
+  .btn{padding:10px 18px; border-radius:9px; font-weight:600; font-size:0.88rem; border:none;}
+  .btn-primary{background:var(--navy); color:var(--off);}
+  .btn-amber{background:var(--amber); color:var(--navy);}
+  .btn-ghost{background:transparent; border:1.5px solid var(--border); color:var(--navy);}
+
+  /* Stat cards */
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom:28px;}
+  .stat-card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px;}
+  .stat-card .label{font-size:0.78rem; color:var(--slate); text-transform:uppercase; letter-spacing:0.04em; font-family:'JetBrains Mono';}
+  .stat-card .value{font-family:'Sora'; font-size:1.7rem; font-weight:800; margin-top:8px;}
+  .stat-card .delta{font-size:0.8rem; margin-top:6px;}
+  .delta.up{color:var(--good);} .delta.down{color:var(--danger);}
+
+  .panel{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; margin-bottom:24px;}
+  .panel h3{font-size:1.05rem; margin-bottom:16px;}
+
+  .chart-row{display:grid; grid-template-columns:1.4fr 1fr; gap:20px;}
+  .bars{display:flex; align-items:flex-end; gap:14px; height:170px; padding-top:10px;}
+  .bar-col{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
+  .bar{width:100%; border-radius:6px 6px 0 0; background:linear-gradient(180deg, var(--teal), var(--navy)); transition:height 0.5s ease;}
+  .bar-label{font-size:0.7rem; color:var(--slate); margin-top:8px; font-family:'JetBrains Mono';}
+
+  table{width:100%; border-collapse:collapse; font-size:0.9rem;}
+  th{text-align:left; padding:10px 12px; border-bottom:2px solid var(--border); font-size:0.75rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--slate); font-family:'JetBrains Mono'; font-weight:500;}
+  td{padding:11px 12px; border-bottom:1px solid var(--border);}
+  tr:hover td{background:#FBFAF7;}
+  .badge{padding:3px 10px; border-radius:100px; font-size:0.75rem; font-weight:600;}
+  .badge.paid{background:#E3F1E9; color:var(--good);}
+  .badge.partial{background:#FDF1DC; color:#9A6B18;}
+  .badge.due{background:#FBE7E2; color:var(--danger);}
+  .badge.present{background:#E3F1E9; color:var(--good);}
+  .badge.absent{background:#FBE7E2; color:var(--danger);}
+
+  .toolbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; gap:12px; flex-wrap:wrap;}
+  .search{padding:9px 14px; border-radius:9px; border:1px solid var(--border); font-size:0.88rem; width:240px;}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .modal-bg{
+    position:fixed; inset:0; background:rgba(20,33,61,0.45); display:none;
+    align-items:center; justify-content:center; z-index:200;
+  }
+  .modal-bg.open{display:flex;}
+  .modal{background:var(--card); border-radius:14px; padding:28px; width:380px; max-width:90vw;}
+  .modal h3{margin-bottom:18px;}
+  .modal label{font-size:0.8rem; font-weight:600; color:var(--slate); display:block; margin:12px 0 5px;}
+  .modal input, .modal select{width:100%; padding:9px 12px; border-radius:8px; border:1px solid var(--border); font-size:0.9rem;}
+  .modal-actions{display:flex; gap:10px; margin-top:22px; justify-content:flex-end;}
+
+  .att-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px;}
+  .att-pill{
+    border:1px solid var(--border); border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center; font-size:0.85rem;
+  }
+  .toggle-btn{border:none; padding:5px 10px; border-radius:100px; font-size:0.72rem; font-weight:700; cursor:pointer;}
+  .toggle-btn.present{background:#E3F1E9; color:var(--good);}
+  .toggle-btn.absent{background:#FBE7E2; color:var(--danger);}
+
+  @media (max-width:900px){
+    .app{flex-direction:column;}
+    .sidebar{width:100%; flex-direction:row; overflow-x:auto; padding:14px;}
+    .stats{grid-template-columns:1fr 1fr;}
+    .chart-row{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-banner">🔎 <strong>Interactive demo</strong> — sample data only, resets on refresh · built by Wantech Systems</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 200 200"><rect width="200" height="200" rx="40" fill="#E8A33D"/><path d="M45 145 L83 75 L103 110 L141 55" stroke="#14213D" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M83 145 L103 110 L141 145" stroke="#14213D" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      SchoolBase
+    </div>
+    <select class="school-select"><option>Sunrise Academy — Demo</option></select>
+
+    <button class="nav-item active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard</button>
+    <button class="nav-item" data-view="students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>Students</button>
+    <button class="nav-item" data-view="fees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg>Fees</button>
+    <button class="nav-item" data-view="attendance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8.5 15l2 2 4-4"/></svg>Attendance</button>
+    <button class="nav-item" data-view="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h11l5 5v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M9 13h6M9 17h6M9 9h2"/></svg>Reports</button>
+
+    <div class="sidebar-footer">
+      This is a portfolio demo.<br>
+      Built by <a href="index.html">Wantech Systems</a> — request your own version.
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="topbar">
+        <div><h2>Dashboard</h2><p>Sunrise Academy — Term 2, 2026</p></div>
+        <button class="btn btn-amber" onclick="switchView('fees')">Record a payment</button>
+      </div>
+      <div class="stats">
+        <div class="stat-card"><div class="label">Total Students</div><div class="value" id="statStudents">—</div><div class="delta up">↑ 6 this term</div></div>
+        <div class="stat-card"><div class="label">Fees Collected</div><div class="value" id="statCollected">—</div><div class="delta up">↑ 12% vs Term 1</div></div>
+        <div class="stat-card"><div class="label">Outstanding Balance</div><div class="value" id="statOutstanding">—</div><div class="delta down">↓ 8% vs last month</div></div>
+        <div class="stat-card"><div class="label">Attendance Today</div><div class="value" id="statAttendance">—</div><div class="delta up">Above 90% target</div></div>
+      </div>
+
+      <div class="chart-row">
+        <div class="panel">
+          <h3>Fees collected — last 6 months (KES)</h3>
+          <div class="bars" id="feeChart"></div>
+        </div>
+        <div class="panel">
+          <h3>Recent activity</h3>
+          <div id="activityFeed" style="font-size:0.87rem; line-height:2;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENTS -->
+    <section class="view" id="view-students">
+      <div class="topbar">
+        <div><h2>Students</h2><p>Manage student records and class assignment</p></div>
+        <button class="btn btn-primary" onclick="openModal('student')">+ Add Student</button>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <input class="search" id="studentSearch" placeholder="Search by name or class..." oninput="renderStudents()">
+        </div>
+        <table>
+          <thead><tr><th>Name</th><th>Class</th><th>Guardian Phone</th><th>Balance</th><th>Status</th></tr></thead>
+          <tbody id="studentsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FEES -->
+    <section class="view" id="view-fees">
+      <div class="topbar">
+        <div><h2>Fees</h2><p>Track payments and outstanding balances</p></div>
+        <button class="btn btn-primary" onclick="openModal('payment')">+ Record Payment</button>
+      </div>
+      <div class="panel">
+        <table>
+          <thead><tr><th>Student</th><th>Term Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>Last Payment</th></tr></thead>
+          <tbody id="feesTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ATTENDANCE -->
+    <section class="view" id="view-attendance">
+      <div class="topbar">
+        <div><h2>Attendance</h2><p id="attDateLabel">Marking for today</p></div>
+        <button class="btn btn-ghost" onclick="markAllPresent()">Mark all present</button>
+      </div>
+      <div class="panel">
+        <div class="att-grid" id="attendanceGrid"></div>
+      </div>
+      <div class="panel">
+        <h3>Today's summary</h3>
+        <p style="color:var(--slate); font-size:0.9rem;" id="attSummary"></p>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="view" id="view-reports">
+      <div class="topbar">
+        <div><h2>Reports</h2><p>Generate summaries for management or parents</p></div>
+      </div>
+      <div class="panel">
+        <h3>Fee collection summary — Term 2</h3>
+        <table>
+          <thead><tr><th>Class</th><th>Students</th><th>Expected</th><th>Collected</th><th>Outstanding</th><th>Collection Rate</th></tr></thead>
+          <tbody id="reportsTable"></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h3>Export</h3>
+        <p style="font-size:0.88rem; color:var(--slate); margin-bottom:14px;">In a live system, these buttons export a real PDF/Excel report. In this demo they show what the client experience looks like.</p>
+        <button class="btn btn-ghost" onclick="alert('In the live system, this downloads a PDF fee statement.')">Download Fee Statement (PDF)</button>
+        <button class="btn btn-ghost" onclick="alert('In the live system, this downloads an Excel attendance report.')" style="margin-left:10px;">Download Attendance (Excel)</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Modals -->
+<div class="modal-bg" id="studentModal">
+  <div class="modal">
+    <h3>Add Student</h3>
+    <label>Full name</label><input id="mStudentName" placeholder="e.g. Amina Juma">
+    <label>Class</label>
+    <select id="mStudentClass"><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option></select>
+    <label>Guardian phone</label><input id="mStudentPhone" placeholder="07XX XXX XXX">
+    <label>Term fee (KES)</label><input id="mStudentFee" type="number" value="12000">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('student')">Cancel</button>
+      <button class="btn btn-primary" onclick="addStudent()">Add Student</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="paymentModal">
+  <div class="modal">
+    <h3>Record Payment</h3>
+    <label>Student</label>
+    <select id="mPaymentStudent"></select>
+    <label>Amount (KES)</label><input id="mPaymentAmount" type="number" placeholder="e.g. 5000">
+    <label>Method</label>
+    <select id="mPaymentMethod"><option>M-Pesa</option><option>Cash</option><option>Bank Transfer</option></select>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('payment')">Cancel</button>
+      <button class="btn btn-primary" onclick="recordPayment()">Save Payment</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- MOCK DATA (in-memory only, resets on refresh) ----------
+let students = [
+  { id:1, name:"Amina Juma", cls:"Grade 6", phone:"0712 345 601", fee:12000, paid:12000, lastPay:"12 Jul" },
+  { id:2, name:"Brian Otieno", cls:"Grade 5", phone:"0722 345 602", fee:12000, paid:7000, lastPay:"03 Jul" },
+  { id:3, name:"Cynthia Wanjiru", cls:"Grade 7", phone:"0733 345 603", fee:14000, paid:14000, lastPay:"20 Jun" },
+  { id:4, name:"Dennis Mwakio", cls:"Grade 4", phone:"0700 345 604", fee:11000, paid:0, lastPay:"—" },
+  { id:5, name:"Esther Nyokabi", cls:"Grade 8", phone:"0745 345 605", fee:15000, paid:9000, lastPay:"18 Jul" },
+  { id:6, name:"Farid Hassan", cls:"Grade 6", phone:"0788 345 606", fee:12000, paid:12000, lastPay:"01 Jul" },
+  { id:7, name:"Grace Chebet", cls:"Grade 5", phone:"0798 345 607", fee:12000, paid:4000, lastPay:"25 Jun" },
+  { id:8, name:"Hamisi Ali", cls:"Grade 7", phone:"0711 345 608", fee:14000, paid:14000, lastPay:"15 Jul" },
+];
+let attendance = students.map(s => ({ id:s.id, name:s.name, present:true }));
+let activity = [
+  "💰 Brian Otieno's guardian paid KES 3,000 via M-Pesa — 2 hours ago",
+  "✅ Grade 6 attendance marked complete — this morning",
+  "👤 New student Dennis Mwakio added to Grade 4 — yesterday",
+  "💰 Esther Nyokabi's guardian paid KES 4,000 via M-Pesa — yesterday",
+];
+const feeHistory = [
+  {m:"Feb", v:210000}, {m:"Mar", v:245000}, {m:"Apr", v:198000},
+  {m:"May", v:260000}, {m:"Jun", v:275000}, {m:"Jul", v:301000},
+];
+
+// ---------- NAV ----------
+document.querySelectorAll('.nav-item[data-view]').forEach(btn=>{
+  btn.addEventListener('click', ()=> switchView(btn.dataset.view));
+});
+function switchView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item[data-view]').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelector(`.nav-item[data-view="${name}"]`).classList.add('active');
+}
+
+// ---------- HELPERS ----------
+function fmt(n){ return 'KES ' + n.toLocaleString(); }
+function balance(s){ return s.fee - s.paid; }
+function status(s){
+  const b = balance(s);
+  if (b <= 0) return {text:'Paid', cls:'paid'};
+  if (s.paid > 0) return {text:'Partial', cls:'partial'};
+  return {text:'Due', cls:'due'};
+}
+
+// ---------- DASHBOARD ----------
+function renderDashboard(){
+  document.getElementById('statStudents').textContent = students.length;
+  const collected = students.reduce((a,s)=>a+s.paid,0);
+  const outstanding = students.reduce((a,s)=>a+balance(s),0);
+  document.getElementById('statCollected').textContent = fmt(collected);
+  document.getElementById('statOutstanding').textContent = fmt(outstanding);
+  const presentCount = attendance.filter(a=>a.present).length;
+  document.getElementById('statAttendance').textContent = Math.round(presentCount/attendance.length*100)+'%';
+
+  const max = Math.max(...feeHistory.map(f=>f.v));
+  document.getElementById('feeChart').innerHTML = feeHistory.map(f=>`
+    <div class="bar-col">
+      <div class="bar" style="height:${(f.v/max*140).toFixed(0)}px"></div>
+      <div class="bar-label">${f.m}</div>
+    </div>`).join('');
+
+  document.getElementById('activityFeed').innerHTML = activity.map(a=>`<div>${a}</div>`).join('');
+}
+
+// ---------- STUDENTS ----------
+function renderStudents(){
+  const q = (document.getElementById('studentSearch')?.value || '').toLowerCase();
+  const rows = students.filter(s => s.name.toLowerCase().includes(q) || s.cls.toLowerCase().includes(q));
+  document.getElementById('studentsTable').innerHTML = rows.map(s=>{
+    const st = status(s);
+    return `<tr><td><strong>${s.name}</strong></td><td>${s.cls}</td><td class="mono">${s.phone}</td><td>${fmt(balance(s))}</td><td><span class="badge ${st.cls}">${st.text}</span></td></tr>`;
+  }).join('');
+}
+
+// ---------- FEES ----------
+function renderFees(){
+  document.getElementById('feesTable').innerHTML = students.map(s=>{
+    const st = status(s);
+    return `<tr><td><strong>${s.name}</strong> <span style="color:var(--slate); font-size:0.8rem;">(${s.cls})</span></td><td>${fmt(s.fee)}</td><td>${fmt(s.paid)}</td><td>${fmt(balance(s))}</td><td><span class="badge ${st.cls}">${st.text}</span></td><td>${s.lastPay}</td></tr>`;
+  }).join('');
+  const sel = document.getElementById('mPaymentStudent');
+  sel.innerHTML = students.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+}
+
+// ---------- ATTENDANCE ----------
+function renderAttendance(){
+  document.getElementById('attDateLabel').textContent = 'Marking for ' + new Date().toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long'});
+  document.getElementById('attendanceGrid').innerHTML = attendance.map(a=>`
+    <div class="att-pill">
+      <span>${a.name}</span>
+      <button class="toggle-btn ${a.present?'present':'absent'}" onclick="toggleAttendance(${a.id})">${a.present?'Present':'Absent'}</button>
+    </div>`).join('');
+  const presentCount = attendance.filter(a=>a.present).length;
+  document.getElementById('attSummary').textContent = `${presentCount} of ${attendance.length} students present today (${Math.round(presentCount/attendance.length*100)}%).`;
+}
+function toggleAttendance(id){
+  const a = attendance.find(x=>x.id===id);
+  a.present = !a.present;
+  renderAttendance();
+  renderDashboard();
+}
+function markAllPresent(){
+  attendance.forEach(a=>a.present=true);
+  renderAttendance();
+  renderDashboard();
+}
+
+// ---------- REPORTS ----------
+function renderReports(){
+  const classes = [...new Set(students.map(s=>s.cls))];
+  document.getElementById('reportsTable').innerHTML = classes.map(c=>{
+    const list = students.filter(s=>s.cls===c);
+    const expected = list.reduce((a,s)=>a+s.fee,0);
+    const collected = list.reduce((a,s)=>a+s.paid,0);
+    const outstanding = expected - collected;
+    const rate = Math.round(collected/expected*100);
+    return `<tr><td><strong>${c}</strong></td><td>${list.length}</td><td>${fmt(expected)}</td><td>${fmt(collected)}</td><td>${fmt(outstanding)}</td><td>${rate}%</td></tr>`;
+  }).join('');
+}
+
+// ---------- MODALS ----------
+function openModal(name){ document.getElementById(name+'Modal').classList.add('open'); if(name==='payment') renderFees(); }
+function closeModal(name){ document.getElementById(name+'Modal').classList.remove('open'); }
+
+function addStudent(){
+  const name = document.getElementById('mStudentName').value.trim();
+  if(!name){ alert('Please enter a student name.'); return; }
+  const cls = document.getElementById('mStudentClass').value;
+  const phone = document.getElementById('mStudentPhone').value.trim() || '—';
+  const fee = parseInt(document.getElementById('mStudentFee').value) || 12000;
+  const id = Math.max(...students.map(s=>s.id)) + 1;
+  students.push({ id, name, cls, phone, fee, paid:0, lastPay:'—' });
+  attendance.push({ id, name, present:true });
+  activity.unshift(`👤 New student ${name} added to ${cls} — just now`);
+  closeModal('student');
+  document.getElementById('mStudentName').value=''; document.getElementById('mStudentPhone').value='';
+  renderAll();
+}
+
+function recordPayment(){
+  const id = parseInt(document.getElementById('mPaymentStudent').value);
+  const amount = parseInt(document.getElementById('mPaymentAmount').value);
+  if(!amount || amount<=0){ alert('Enter a valid amount.'); return; }
+  const s = students.find(x=>x.id===id);
+  s.paid = Math.min(s.fee, s.paid + amount);
+  s.lastPay = 'Just now';
+  const method = document.getElementById('mPaymentMethod').value;
+  activity.unshift(`💰 ${s.name}'s guardian paid ${fmt(amount)} via ${method} — just now`);
+  closeModal('payment');
+  document.getElementById('mPaymentAmount').value='';
+  renderAll();
+}
+
+function renderAll(){
+  renderDashboard(); renderStudents(); renderFees(); renderAttendance(); renderReports();
+}
+renderAll();
+</script>
+</body>
+</html>
