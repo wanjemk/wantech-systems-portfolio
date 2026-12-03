@@ -38,20 +38,48 @@ section{padding:56px 0}h2{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.sub{col
 .gal svg{width:100%;height:auto;border-radius:10px}.gal figcaption{font-size:13px;color:var(--mut);margin-top:8px}
 .cta{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:36px;text-align:center}
 footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mut);font-size:14px;text-align:center}
+.soc{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.soc a{padding:10px 18px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:700;text-decoration:none;font-size:15px}
+.soc a:hover{border-color:var(--acc)}
+.wa{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:9}
+body{position:relative;overflow-x:hidden}
+header{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--acc);z-index:20}
+.glow{position:absolute;top:-120px;left:50%;width:700px;height:700px;margin-left:-350px;background:radial-gradient(circle,rgba(232,163,23,.25),transparent 65%);filter:blur(20px);z-index:-1;pointer-events:none;animation:drift 12s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(-60px,0)}to{transform:translate(60px,50px)}}
+.tg{border:2px solid var(--line);background:none;color:var(--ink);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:18px}
+.hero .rotl{font-size:20px;font-weight:600;color:var(--ink);margin:0 0 8px}
+#rot{color:var(--acc);transition:opacity .3s}
+.tick{overflow:hidden;white-space:nowrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
+.tick .t{display:inline-block;animation:mq 30s linear infinite}
+.tick span{margin:0 22px;color:var(--mut);font-weight:700}
+@keyframes mq{to{transform:translateX(-50%)}}
+.c{transition:transform .25s,border-color .25s,box-shadow .25s}
+.c:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.btn{transition:transform .2s}.btn:hover{transform:translateY(-2px)}
+.js .rv{opacity:0;transform:translateY(24px)}
+.js .rv.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s ease}
+@media(prefers-reduced-motion:reduce){.glow,.tick .t{animation:none}.c:hover,.btn:hover{transform:none}}
 </style>
+<link rel="icon" type="image/png" href="logo.png">
+<meta property="og:title" content="Wantech Systems — Software Built in Kenya">
+<meta property="og:description" content="School, clinic and shop software, plus logos, posters and video editing.">
+<meta property="og:image" content="https://wantech-systems-portfolio.vercel.app/logo.png">
 </head>
 <body>
-<header><div class="w"><nav><b>Wantech<span>.</span>Systems</b><div class="l"><a href="#services">Services</a><a href="#products">Products</a><a href="#creative">Creative</a><a href="#why">Why us</a><a href="#pricing">Pricing</a></div><a class="btn" href="https://wa.me/254740295031">WhatsApp us</a></nav></div></header>
+  <div id="bar"></div><div class="glow" aria-hidden="true"></div>
+<header><div class="w"><nav><b style="display:flex;align-items:center;gap:10px"><img src="logo.png" alt="Wantech Systems logo" width="36" height="36" style="border-radius:9px">Wantech<span>.</span>Systems</b><div class="l"><a href="#services">Services</a><a href="#products">Products</a><a href="#creative">Creative</a><a href="#why">Why us</a><a href="#pricing">Pricing</a></div><span style="display:flex;gap:10px;align-items:center"><button class="tg" id="theme" aria-label="Toggle dark mode"></button><a class="btn" href="https://wa.me/254740295031">WhatsApp us</a></span></nav></nav></div></header>
 
 <main>
 <div class="w hero" id="top">
 <small>Nairobi · Serving all of Kenya</small>
 <h1>Software built in Kenya, built to last.</h1>
+<p class="rotl">Built for <b id="rot">schools</b></p>
 <p>We turn the daily chaos of schools, clinics, shops and growing businesses into systems that just work, on M-Pesa, on KRA eTIMS, and on a bad day of internet. We also design the logos, posters and videos that make you look the part. One accountable founder. Real tools. Honest prices.</p>
 <div class="b"><a class="btn" href="#contact">Book a free consultation</a><a class="btn o" href="demos.html">See live demos</a></div>
-<div class="stats"><div><b>3 live products</b><span>SchoolBase, DukaPOS, ClinicFlow</span></div><div><b>Offline-first</b><span>Keeps working when the network doesn’t</span></div><div><b>M-Pesa native</b><span>Payments built in, not bolted on</span></div><div><b>Founder-led</b><span>You talk to the person who builds it</span></div></div>
+<div class="stats"><div><b><span data-n="3">3</span> live products</b><span>SchoolBase, DukaPOS, ClinicFlow</span></div><div><b>Offline-first</b><span>Keeps working when the network doesn’t</span></div><div><b>M-Pesa native</b><span>Payments built in, not bolted on</span></div><div><b>Founder-led</b><span>You talk to the person who builds it</span></div></div>
 </div>
-
+<div class="tick" aria-hidden="true"><div class="t"><span>M-Pesa ready</span><span>KRA eTIMS</span><span>Offline-first</span><span>Parent SMS alerts</span><span>WhatsApp automation</span><span>Fast on slow internet</span><span>M-Pesa ready</span><span>KRA eTIMS</span><span>Offline-first</span><span>Parent SMS alerts</span><span>WhatsApp automation</span><span>Fast on slow internet</span></div></div>
 <section id="services"><div class="w"><h2>Everything your business needs to go digital</h2><p class="sub">The services Kenyan businesses are asking for right now, from the till to the classroom to the chatbot.</p>
 <div class="g">
 <div class="c"><h3>School Management Systems</h3><p>Fees, attendance, report cards and parent SMS, with M-Pesa reconciliation built in.</p></div>
@@ -80,7 +108,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mut);font-siz
 <div class="c"><h3>Video Editing</h3><p>Short promo videos, reels and event highlights with captions and music, cut for TikTok, Instagram and WhatsApp.</p><div class="p">From KES 2,000</div></div>
 </div>
 <div class="gal">
-<figure><svg viewBox="0 0 200 200" role="img" aria-label="Wantech Systems logo"><rect width="200" height="200" rx="28" fill="#14213d"/><polyline points="44,60 72,140 100,86 128,140 156,60" fill="none" stroke="#e8a317" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><text x="100" y="178" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="16" fill="#fff">WANTECH</text></svg><figcaption>Wantech Systems logo</figcaption></figure>
+<figure><img src="logo.png" alt="Wantech Systems logo" style="width:100%;height:auto;border-radius:10px"><figcaption>Wantech Systems logo</figcaption></figure>
 <figure><svg viewBox="0 0 200 200" role="img" aria-label="Sample logo concept for a grocery shop"><rect width="200" height="200" rx="28" fill="#f4f6fb"/><circle cx="100" cy="86" r="48" fill="#1f8a4c"/><path d="M76 106C76 70 112 58 132 62C132 94 114 120 76 106Z" fill="#fff"/><text x="100" y="172" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="22" fill="#14213d">Kijani Mart</text></svg><figcaption>Sample logo concept · grocery</figcaption></figure>
 <figure><svg viewBox="0 0 200 200" role="img" aria-label="Sample logo concept for a music school"><rect width="200" height="200" rx="28" fill="#14213d"/><rect x="40" y="46" width="120" height="76" rx="6" fill="#fff"/><g fill="#14213d"><rect x="70" y="46" width="12" height="46"/><rect x="95" y="46" width="12" height="46"/><rect x="132" y="46" width="12" height="46"/></g><text x="100" y="168" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="22" fill="#e8a317">Keys Academy</text></svg><figcaption>Sample logo concept · music school</figcaption></figure>
 <figure><svg viewBox="0 0 300 400" role="img" aria-label="Sample poster for a shop opening"><rect width="300" height="400" fill="#14213d"/><rect x="18" y="18" width="264" height="364" fill="none" stroke="#e8a317" stroke-width="3"/><text x="150" y="90" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="18" fill="#e8a317">KARIBUNI</text><text x="150" y="160" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="46" fill="#fff">GRAND</text><text x="150" y="210" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="46" fill="#fff">OPENING</text><text x="150" y="268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="20" fill="#fff">Saturday · 9am</text><text x="150" y="300" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" fill="#a2adc7">Free gifts for the first 50</text><rect x="70" y="326" width="160" height="34" rx="17" fill="#e8a317"/><text x="150" y="349" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="15" fill="#14213d">Kijani Mart</text></svg><figcaption>Sample poster · shop opening</figcaption></figure>
@@ -108,9 +136,37 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mut);font-siz
 
 <section id="contact"><div class="w"><div class="cta"><h2>Tell us what’s not working</h2><p class="sub" style="margin:0 auto 22px">Free 30-minute consultation. No jargon, no obligation, just a plain conversation.</p>
 <a class="btn" href="https://wa.me/254740295031?text=Hello%20Wantech%2C%20I%27d%20like%20a%20free%20consultation">Chat on WhatsApp</a> <a class="btn o" href="tel:+254740295031">Call +254 740 295 031</a> <a class="btn o" href="mailto:hello.wantechsystems@gmail.com">Email us</a>
-<p style="margin-top:18px;color:var(--mut)">Nairobi · remote nationwide</p></div></div></section>
+<p style="margin-top:18px;color:var(--mut)">Nairobi · remote nationwide</p></div></div>
+<div class="soc">
+<a href="https://wa.me/254740295031" target="_blank" rel="noopener">WhatsApp</a>
+<a href="YOUR_FACEBOOK_PAGE_URL" target="_blank" rel="noopener">Facebook</a>
+<a href="YOUR_INSTAGRAM_URL" target="_blank" rel="noopener">Instagram</a>
+<a href="YOUR_TIKTOK_URL" target="_blank" rel="noopener">TikTok</a>
+</div></section>
 </main>
 
-<footer><div class="w">© 2026 Wantech Systems · “Systems you can stand on.” · <a href="privacy.html">Privacy Policy</a></div></footer>
+<footer><div class="w">© 2026 Wantech Systems · “Systems you can stand on.” · <a href="privacy.html">Privacy Policy</a> · <a href="YOUR_FACEBOOK_PAGE_URL">Facebook</a> · <a href="YOUR_INSTAGRAM_URL">Instagram</a> · <a href="YOUR_TIKTOK_URL">TikTok</a></div></footer>
+<a class="wa" href="https://wa.me/254740295031?text=Hello%20Wantech%2C%20I%27d%20like%20a%20free%20consultation" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">Chat</a>
+<script>
+(function(){
+var d=document,r=d.documentElement,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var tb=d.getElementById("theme");
+try{var s=localStorage.getItem("wt-theme");if(s)r.setAttribute("data-theme",s)}catch(e){}
+function cur(){return r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}
+function icon(){tb.textContent=cur()==="dark"?"☀":"☾"}
+tb.onclick=function(){var n=cur()==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("wt-theme",n)}catch(e){}icon()};
+icon();
+var bar=d.getElementById("bar");
+function sc(){var h=r.scrollHeight-innerHeight;bar.style.width=(h>0?scrollY/h*100:0)+"%"}
+addEventListener("scroll",sc,{passive:true});sc();
+if(reduce)return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var t=e.target;t.classList.add("in");io.unobserve(t);setTimeout(function(){t.classList.remove("rv","in");t.style.transitionDelay=""},1000)}})},{threshold:.12});
+d.querySelectorAll(".c,h2,.sub,.stats div,.gal figure").forEach(function(e,i){e.classList.add("rv");e.style.transitionDelay=(i%4)*70+"ms";io.observe(e)});
+r.classList.add("js");
+var rot=d.getElementById("rot"),w=["schools","clinics","shops","growing businesses"],i=0;
+setInterval(function(){rot.style.opacity=0;setTimeout(function(){i=(i+1)%w.length;rot.textContent=w[i];rot.style.opacity=1},300)},2200);
+d.querySelectorAll("[data-n]").forEach(function(n){var t=+n.dataset.n,v=0;n.textContent=0;var k=setInterval(function(){v++;n.textContent=v;if(v>=t)clearInterval(k)},350)});
+})();
+</script>
 </body>
 </html>
