@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+     <script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wantech Systems — Live Service Demos</title>
+<style>
+:root{--bg:#fff;--ink:#14213d;--mut:#55607a;--card:#f4f6fb;--line:#dfe3ee;--acc:#e8a317;--pri:#14213d;--onpri:#fff;--ok:#1a8f4c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--ink:#eef1f8;--mut:#a2adc7;--card:#141b33;--line:#243056;--pri:#e8a317;--onpri:#0b1020;--ok:#4fd18b}}
+:root[data-theme="dark"]{--bg:#0b1020;--ink:#eef1f8;--mut:#a2adc7;--card:#141b33;--line:#243056;--pri:#e8a317;--onpri:#0b1020;--ok:#4fd18b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:960px;margin:0 auto;padding:20px}a{color:var(--acc);font-weight:700}
+h1{font-size:clamp(26px,5vw,40px);margin:8px 0}.mut{color:var(--mut)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0}
+.tabs button,.b{padding:10px 16px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.tabs button.on,.b.p{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}.panel.on{display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}input{padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+.tag{padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--line)}.tag.ok{color:var(--ok)}
+#chat{height:240px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
+.m{margin:6px 0;padding:8px 12px;border-radius:12px;max-width:80%}.m.u{background:var(--pri);color:var(--onpri);margin-left:auto}.m.a{background:var(--card);border:1px solid var(--line)}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+</style>
+</head>
+<body><div class="w">
+<a href="index.html">← Back to Wantech Systems</a>
+<h1>Try our systems live</h1>
+<p class="mut">Five working demos of the services Kenyan businesses ask for most. They are simulated for demonstration: nothing here connects to real KRA, M-Pesa or WhatsApp accounts. Your live system will.</p>
+<div class="tabs" id="tabs"></div>
+
+<div class="panel" id="pos"><h2>POS with eTIMS-style invoicing</h2>
+<div class="row" id="items"></div>
+<table><thead><tr><th>Item</th><th>Qty</th><th>KES</th></tr></thead><tbody id="cart"></tbody></table>
+<p><b>Total: KES <span id="tot">0</span></b> <span class="mut">(incl. 16% VAT: KES <span id="vat">0</span>)</span></p>
+<button class="b p" onclick="issue()">Issue e-invoice</button>
+<pre id="inv" class="note"></pre>
+<p class="note">Live stock decreases with each sale. In production, the invoice is transmitted to KRA through an approved eTIMS integration route.</p></div>
+
+<div class="panel" id="mp"><h2>M-Pesa payment & reconciliation</h2>
+<div class="row"><input id="ph" value="0712 345 678"><input id="am" type="number" value="5000"><button class="b p" onclick="stk()">Send STK push</button></div>
+<p id="st" class="mut">Ready.</p>
+<table><thead><tr><th>Student</th><th>Fee due</th><th>Status</th></tr></thead><tbody id="led"></tbody></table></div>
+
+<div class="panel" id="ai"><h2>WhatsApp AI assistant</h2>
+<div id="chat"></div>
+<div class="row"><input id="q" placeholder="Ask about prices, hours, order, booking…" style="flex:1"><button class="b p" onclick="ask()">Send</button></div>
+<div class="row"><button class="b" onclick="ask('What are your prices?')">Prices</button><button class="b" onclick="ask('Opening hours?')">Hours</button><button class="b" onclick="ask('I want to order')">Order</button></div>
+<p class="note">This demo uses simple rules. The production version uses AI trained on your business.</p></div>
+
+<div class="panel" id="mk"><h2>Marketplace with escrow</h2>
+<div class="row" id="mkitems"></div>
+<table><thead><tr><th>Order</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody id="ord"></tbody></table>
+<p class="note">Payment is held in escrow and released to the seller only after delivery is confirmed.</p></div>
+
+<div class="panel" id="bk"><h2>Appointment booking</h2>
+<p class="mut">Tap a free slot to book it. Booked slots cannot be double-booked.</p>
+<div class="row" id="slots"></div><p id="bkmsg"></p></div>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var names=[["pos","eTIMS POS"],["mp","M-Pesa"],["ai","WhatsApp AI"],["mk","Marketplace"],["bk","Booking"]];
+names.forEach(function(n,i){var b=document.createElement("button");b.textContent=n[1];b.onclick=function(){show(n[0])};b.id="t"+n[0];$("tabs").appendChild(b)});
+function show(id){names.forEach(function(n){$(n[0]).classList.toggle("on",n[0]===id);$("t"+n[0]).classList.toggle("on",n[0]===id)})}
+show("pos");
+
+var P=[["Maize flour 2kg",190,10],["Cooking oil 1L",320,8],["Sugar 1kg",160,12],["Bar soap",90,20]],cart={},invNo=1000;
+P.forEach(function(p,i){var b=document.createElement("button");b.className="b";b.id="p"+i;b.onclick=function(){add(i)};$("items").appendChild(b)});
+function draw(){var t=0,h="";P.forEach(function(p,i){$("p"+i).textContent=p[0]+" · KES "+p[1]+" (stock "+p[2]+")";if(cart[i]){t+=cart[i]*p[1];h+="<tr><td>"+p[0]+"</td><td>"+cart[i]+"</td><td>"+cart[i]*p[1]+"</td></tr>"}});$("cart").innerHTML=h;$("tot").textContent=t;$("vat").textContent=(t*16/116).toFixed(2)}
+function add(i){if(P[i][2]-(cart[i]||0)<1)return;cart[i]=(cart[i]||0)+1;draw()}
+function issue(){if(!Object.keys(cart).length)return;for(var i in cart)P[i][2]-=cart[i];invNo++;$("inv").textContent="E-INVOICE SIM-"+invNo+"\n"+new Date().toLocaleString()+"\nTotal KES "+$("tot").textContent+"\nStatus: transmitted (simulated)";cart={};draw()}
+draw();
+
+var S=[["Amina W.",5000,0],["Brian O.",8000,0],["Cynthia K.",5000,0]];
+function led(){$("led").innerHTML=S.map(function(s){return "<tr><td>"+s[0]+"</td><td>KES "+s[1]+"</td><td><span class='tag "+(s[2]?"ok":"")+"'>"+(s[2]?"Paid · "+s[2]:"Pending")+"</span></td></tr>"}).join("")}
+function stk(){var a=+$("am").value;$("st").textContent="Prompt sent to "+$("ph").value+". Waiting for PIN…";setTimeout(function(){var ref="Q"+Math.random().toString(36).slice(2,9).toUpperCase(),m=S.filter(function(s){return !s[2]&&s[1]===a})[0];if(m){m[2]=ref;$("st").textContent="Payment received. Matched to "+m[0]+" automatically."}else{$("st").textContent="Payment received (ref "+ref+") but no matching fee. Flagged for review."}led()},1800)}
+led();
+
+function say(t,c){var d=document.createElement("div");d.className="m "+c;d.textContent=t;$("chat").appendChild(d);$("chat").scrollTop=1e5}
+function ask(x){var t=x||$("q").value;if(!t)return;$("q").value="";say(t,"u");var l=t.toLowerCase(),r="Thanks! I’ve noted that and a team member will follow up shortly.";if(/price|cost/.test(l))r="Our packages start from KES 500 for small orders. Tell me what you need and I’ll quote you.";else if(/hour|open|close/.test(l))r="We are open Mon–Sat, 8am to 6pm.";else if(/order|buy/.test(l))r="Great! Reply with the item and quantity. I’ll send an M-Pesa payment prompt to confirm.";else if(/book|appoint/.test(l))r="I can book you in. What day and time suits you?";setTimeout(function(){say(r,"a")},500)}
+say("Hello! I’m the assistant for a demo shop. How can I help?","a");
+
+var MK=[["Fresh tomatoes 2kg",150],["Charcoal 20kg",900]],O=[],ST=["Placed","Preparing","Delivered"];
+MK.forEach(function(m,i){var b=document.createElement("button");b.className="b";b.textContent="Order "+m[0]+" · KES "+m[1];b.onclick=function(){O.push([m[0],m[1],0]);ord()};$("mkitems").appendChild(b)});
+function ord(){$("ord").innerHTML=O.map(function(o,i){return "<tr><td>"+o[0]+"</td><td>"+(o[2]<2?"Held in escrow":"Released to seller")+"</td><td><span class='tag "+(o[2]==2?"ok":"")+"'>"+ST[o[2]]+"</span></td><td>"+(o[2]<2?"<button class='b' onclick='nx("+i+")'>Next step</button>":"")+"</td></tr>"}).join("")}
+function nx(i){O[i][2]++;ord()}
+
+var booked={};["9:00","10:00","11:00","14:00","15:00"].forEach(function(t){var b=document.createElement("button");b.className="b";b.textContent=t;b.onclick=function(){if(booked[t]){$("bkmsg").textContent=t+" is already taken. Please pick another slot."}else{booked[t]=1;b.textContent=t+" · booked";b.disabled=true;$("bkmsg").textContent="Booked "+t+". A reminder SMS would be sent to the client."}};$("slots").appendChild(b)});
+</script>
+</body></html>
